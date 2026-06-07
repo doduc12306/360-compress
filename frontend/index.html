@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>360&deg; Video Compression &amp; Viewport Quality Analyzer</title>
+  <link rel="stylesheet" href="style.css?v=5.1" />
+</head>
+<body>
+  <div class="app">
+    <!-- ===================== HEADER ===================== -->
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="brand-text">
+          <h1>360&deg; Video Compression</h1>
+          <p>WS-PSNR &middot; Viewport-PSNR &middot; SSIM &middot; ERP distortion heatmap</p>
+          <p class="team">Do Nguyen Anh Duc (202414618) &middot; Pham Thi Thuy Hang (202414624)</p>
+        </div>
+      </div>
+      <div class="mode-switch" id="modeSwitch">
+        <button class="mode-btn active" data-mode="simulator">Simulator</button>
+        <button class="mode-btn" data-mode="upload">Upload Video</button>
+        <button class="mode-btn" data-mode="results">Load Backend Results</button>
+      </div>
+    </header>
+
+    <!-- ===================== CONTROL BAR ===================== -->
+    <section class="controls glass">
+      <!-- Simulator / Upload controls -->
+      <div class="control-group" id="codecGroup">
+        <label>Codec</label>
+        <div class="seg" id="codecSeg">
+          <button class="seg-btn active" data-codec="h265">H.265</button>
+          <button class="seg-btn" data-codec="h264">H.264</button>
+        </div>
+      </div>
+
+      <div class="control-group grow">
+        <label>Quantization Parameter (QP) &mdash; <span id="qpVal">28</span></label>
+        <input type="range" id="qpSlider" min="0" max="51" value="28" />
+        <div class="hint">Higher QP &rarr; stronger compression, more visible artifacts</div>
+      </div>
+
+      <div class="control-group grow">
+        <label>Field of View &mdash; <span id="fovVal">90</span>&deg;</label>
+        <input type="range" id="fovSlider" min="40" max="110" value="90" />
+        <div class="hint">Drag inside a viewport to look around the sphere</div>
+      </div>
+
+      <div class="control-group" id="sampleGroup">
+        <label>Sample 360&deg; video</label>
+        <select id="sampleSelect">
+          <option value="">Synthetic pattern</option>
+          <option value="../datasets/360_samples/mdn_360_sample.mp4">MDN 360 sample</option>
+          <option value="../datasets/360_samples/pannellum_360_sample.mp4">Pannellum 360 sample</option>
+          <option value="../datasets/360_samples/wiki_waterfall_360.mp4">Wiki waterfall 360</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Playback</label>
+        <button class="btn" id="playPauseBtn">Pause</button>
+      </div>
+
+      <!-- Upload-only inputs -->
+      <div class="control-group file-input hidden" id="uploadGroup">
+        <label>Source 360&deg; video</label>
+        <input type="file" id="uploadVideo" accept="video/*" />
+      </div>
+
+      <!-- Results-mode inputs -->
+      <div class="control-group file-input hidden" id="resultsGroup">
+        <label>Original / Compressed / Metrics&nbsp;JSON</label>
+        <div class="file-row">
+          <input type="file" id="origVideo" accept="video/*" title="Original video" />
+          <input type="file" id="compVideo" accept="video/*" title="Compressed video" />
+          <input type="file" id="metricsJson" accept="application/json,.json" title="metrics.json" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DUAL VIEWPORT ===================== -->
+    <section class="viewports">
+      <div class="viewport-card glass">
+        <div class="viewport-head">
+          <span class="dot dot-orig"></span> Original (reference)
+        </div>
+        <div class="viewport" id="viewOrig"></div>
+      </div>
+      <div class="viewport-card glass">
+        <div class="viewport-head">
+          <span class="dot dot-comp"></span> Compressed <span class="tag" id="compTag">simulated</span>
+        </div>
+        <div class="viewport" id="viewComp"></div>
+      </div>
+    </section>
+
+    <!-- ===================== LOWER PANELS ===================== -->
+    <section class="lower">
+      <!-- Metrics readout -->
+      <div class="panel glass metrics-panel">
+        <h2>Live Metrics</h2>
+        <div class="metric-grid">
+          <div class="metric">
+            <span class="m-label">V-PSNR <em>(viewport)</em></span>
+            <span class="m-value" id="mVpsnr">--</span><span class="m-unit">dB</span>
+          </div>
+          <div class="metric">
+            <span class="m-label">WS-PSNR <em>(spherical)</em></span>
+            <span class="m-value" id="mWspsnr">--</span><span class="m-unit">dB</span>
+          </div>
+          <div class="metric">
+            <span class="m-label">PSNR <em>(flat)</em></span>
+            <span class="m-value" id="mPsnr">--</span><span class="m-unit">dB</span>
+          </div>
+          <div class="metric">
+            <span class="m-label">SSIM</span>
+            <span class="m-value" id="mSsim">--</span><span class="m-unit"></span>
+          </div>
+          <div class="metric">
+            <span class="m-label">Est. bitrate</span>
+            <span class="m-value" id="mBitrate">--</span><span class="m-unit">Mbps</span>
+          </div>
+          <div class="metric">
+            <span class="m-label">Compression</span>
+            <span class="m-value" id="mRatio">--</span><span class="m-unit">&times;</span>
+          </div>
+        </div>
+        <div class="viewdir">
+          Viewport &rarr; yaw <span id="mYaw">0</span>&deg;, pitch <span id="mPitch">0</span>&deg;
+        </div>
+      </div>
+
+      <!-- Heatmap -->
+      <div class="panel glass">
+        <h2>Distortion Heatmap <span class="sub">|I &minus; &Icirc;| &middot; Jet colormap</span></h2>
+        <canvas id="heatCanvas" width="512" height="256"></canvas>
+        <div class="legend">
+          <span>low error</span>
+          <div class="legend-bar"></div>
+          <span>high error</span>
+        </div>
+      </div>
+
+      <!-- ERP minimap -->
+      <div class="panel glass">
+        <h2>2D Equirectangular Map <span class="sub">white box = active viewport</span></h2>
+        <canvas id="mapCanvas" width="512" height="256"></canvas>
+      </div>
+    </section>
+
+    <!-- ===================== CHARTS ===================== -->
+    <div class="charts-row">
+      <section class="panel glass chart-panel">
+        <h2>Quality over time</h2>
+        <div class="chart-holder">
+          <canvas id="metricChart"></canvas>
+        </div>
+      </section>
+
+      <section class="panel glass chart-panel">
+        <h2>Rate-Distortion Curve (WS-PSNR vs Bitrate)</h2>
+        <div class="chart-holder">
+          <canvas id="rdChart"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      360&deg; Video Compression and Viewport-Based Playback Analysis &middot;
+      ET4262E Multimedia Data Compression and Coding &middot; HUST 2026<br />
+      <strong>Do Nguyen Anh Duc</strong> (202414618) &middot;
+      <strong>Pham Thi Thuy Hang</strong> (202414624) &middot;
+      Supervisor: Dr. Pham Van Tien
+    </footer>
+  </div>
+
+  <!-- Offscreen working buffers (hidden) -->
+  <canvas id="srcCanvas" class="offscreen"></canvas>
+  <canvas id="compFull" class="offscreen"></canvas>
+  <video id="srcVideo" class="offscreen" loop muted playsinline crossorigin="anonymous"></video>
+  <video id="compVideoEl" class="offscreen" loop muted playsinline crossorigin="anonymous"></video>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="app.js?v=5.1"></script>
+</body>
+</html>

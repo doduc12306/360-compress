@@ -1,0 +1,235 @@
+/* ============================================================
+   360 Video Compression Analyzer — light theme, red accent
+   (no gradients; flat surfaces with subtle borders/shadows)
+   ============================================================ */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --brd: #e3e6ec;
+  --txt: #1b2030;
+  --txt-dim: #6b7280;
+  --red: #d32f2f;
+  --red-dark: #b71c1c;
+  --red-soft: #fdecec;
+  --blue: #1565c0;
+  --green: #2e7d32;
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  color: var(--txt);
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 22px 26px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---------- card surface ---------- */
+.glass {
+  background: var(--surface);
+  border: 1px solid var(--brd);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- header ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 22px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 16px; }
+.logo {
+  width: 56px; height: 56px;
+  display: grid; place-items: center;
+  font-weight: 800; font-size: 18px;
+  border-radius: 14px;
+  background: var(--red);
+  color: #fff;
+}
+.brand-text h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
+.brand-text p { font-size: 12.5px; color: var(--txt-dim); margin-top: 3px; }
+.brand-text .team { font-size: 12px; color: var(--red); font-weight: 600; margin-top: 4px; }
+
+.mode-switch { display: flex; gap: 6px; background: var(--surface-2); padding: 5px; border-radius: 12px; border: 1px solid var(--brd); }
+.mode-btn {
+  border: none; cursor: pointer;
+  background: transparent; color: var(--txt-dim);
+  padding: 9px 16px; border-radius: 9px;
+  font-size: 13px; font-weight: 600;
+  transition: all 0.15s ease;
+}
+.mode-btn:hover { color: var(--txt); }
+.mode-btn.active { background: var(--red); color: #fff; }
+
+/* ---------- control bar ---------- */
+.controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
+  padding: 16px 22px;
+  flex-wrap: wrap;
+}
+.control-group { display: flex; flex-direction: column; gap: 8px; min-width: 150px; }
+.control-group.grow { flex: 1; min-width: 230px; }
+.control-group > label { font-size: 12.5px; font-weight: 600; color: var(--txt-dim); }
+.control-group .hint { font-size: 11px; color: var(--txt-dim); }
+#qpVal, #fovVal { color: var(--red); font-weight: 700; }
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 6px; border-radius: 6px;
+  background: #e3e6ec;
+  outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--red); border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25); cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--red); border: 3px solid #fff; cursor: pointer;
+}
+
+.seg { display: flex; background: var(--surface-2); border: 1px solid var(--brd); border-radius: 10px; padding: 4px; }
+.seg-btn {
+  border: none; cursor: pointer; background: transparent; color: var(--txt-dim);
+  padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 600;
+  transition: all 0.15s;
+}
+.seg-btn.active { background: var(--red); color: #fff; }
+
+select {
+  font-size: 13px; color: var(--txt); background: var(--surface);
+  border: 1px solid var(--brd); border-radius: 9px; padding: 8px 10px; cursor: pointer;
+}
+
+.btn {
+  border: 1px solid var(--red); cursor: pointer;
+  background: var(--red); color: #fff;
+  padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  transition: all 0.15s;
+}
+.btn:hover { background: var(--red-dark); border-color: var(--red-dark); }
+
+.file-input input[type="file"] {
+  font-size: 11.5px; color: var(--txt-dim);
+  background: var(--surface-2); border: 1px solid var(--brd);
+  border-radius: 9px; padding: 7px 9px; max-width: 230px;
+}
+.file-input input[type="file"]::file-selector-button {
+  border: none; border-radius: 7px; padding: 6px 10px; margin-right: 9px;
+  background: var(--red); color: #fff; font-weight: 600; cursor: pointer;
+}
+.file-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- viewports ---------- */
+.viewports {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.viewport-card { padding: 12px; overflow: hidden; }
+.viewport-head {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 13px; font-weight: 600; padding: 4px 6px 12px;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot-orig { background: var(--green); }
+.dot-comp { background: var(--red); }
+.tag {
+  margin-left: auto; font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.5px; color: var(--txt-dim);
+  background: var(--surface-2); border: 1px solid var(--brd); padding: 3px 9px; border-radius: 20px;
+}
+.viewport {
+  width: 100%; aspect-ratio: 2 / 1; border-radius: 12px; overflow: hidden;
+  background: #dfe3ea; cursor: grab; position: relative;
+}
+.viewport:active { cursor: grabbing; }
+.viewport canvas { display: block; }
+
+/* ---------- lower panels ---------- */
+.lower {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr 1fr;
+  gap: 18px;
+}
+.panel { padding: 18px; }
+.panel h2 {
+  font-size: 14px; font-weight: 700; margin-bottom: 14px;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.panel h2 .sub { font-size: 11px; font-weight: 500; color: var(--txt-dim); }
+.panel canvas { width: 100%; height: auto; border-radius: 10px; display: block; background: #eef0f3; border: 1px solid var(--brd); }
+
+.metric-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.metric {
+  background: var(--surface-2); border: 1px solid var(--brd);
+  border-radius: 12px; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.m-label { font-size: 11px; color: var(--txt-dim); font-weight: 600; }
+.m-label em { font-style: normal; opacity: 0.7; }
+.m-value { font-size: 26px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.m-unit { font-size: 11px; color: var(--txt-dim); }
+.metric:nth-child(1) .m-value { color: var(--red); }
+.metric:nth-child(2) .m-value { color: var(--green); }
+.metric:nth-child(3) .m-value { color: var(--blue); }
+.viewdir { margin-top: 14px; font-size: 12px; color: var(--txt-dim); }
+.viewdir span { color: var(--txt); font-weight: 700; }
+
+.legend { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 11px; color: var(--txt-dim); }
+/* Jet colormap legend — this is a data scale, not decoration */
+.legend-bar {
+  flex: 1; height: 8px; border-radius: 6px; border: 1px solid var(--brd);
+  background: linear-gradient(90deg, #00008f, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000, #7f0000);
+}
+
+.chart-panel { padding: 18px 22px 22px; }
+.chart-holder { position: relative; height: 240px; width: 100%; }
+.chart-holder canvas { height: 240px !important; background: transparent; border: none; }
+
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.foot { text-align: center; font-size: 11.5px; color: var(--txt-dim); padding: 8px 0 4px; line-height: 1.6; }
+.foot strong { color: var(--txt); }
+
+.offscreen { position: absolute; left: -99999px; top: -99999px; width: 1px; height: 1px; }
+.hidden { display: none !important; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  .lower { grid-template-columns: 1fr 1fr; }
+  .metrics-panel { grid-column: 1 / -1; }
+  .charts-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .viewports { grid-template-columns: 1fr; }
+  .lower { grid-template-columns: 1fr; }
+  .metric-grid { grid-template-columns: 1fr 1fr; }
+}

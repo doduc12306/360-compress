@@ -1,0 +1,5 @@
+opencv-python>=4.8.0
+numpy>=1.21.0
+matplotlib>=3.5.0
+tqdm>=4.64.0
+reportlab>=4.0.0
